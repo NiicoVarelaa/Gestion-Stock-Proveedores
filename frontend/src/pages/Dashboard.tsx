@@ -40,10 +40,10 @@ function SkeletonCard() {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
+        <div className="h-4 w-24 bg-muted rounded animate-pulse" />
       </CardHeader>
       <CardContent>
-        <div className="h-8 w-16 bg-gray-200 rounded animate-pulse" />
+        <div className="h-8 w-16 bg-muted rounded animate-pulse" />
       </CardContent>
     </Card>
   );
@@ -175,7 +175,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+      <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-4">
         {isLoading ? (
@@ -187,53 +187,53 @@ export default function Dashboard() {
           </>
         ) : (
           <>
-            <Card className="border-l-4 border-l-blue-500">
+            <Card className="border-l-4 border-l-primary">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium">Proveedores Activos</CardTitle>
-                <Truck className="h-4 w-4 text-blue-500" />
+                <Truck className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{metrics?.totalSuppliers || suppliers.filter((s) => s.active).length}</div>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {metrics?.totalProducts || 0} productos registrados
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-red-500">
+            <Card className="border-l-4 border-l-destructive">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium">Stock Bajo</CardTitle>
-                <AlertTriangle className="h-4 w-4 text-red-500" />
+                <AlertTriangle className="h-4 w-4 text-destructive" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-red-600">{metrics?.lowStockCount || lowStock.length}</div>
-                <p className="text-xs text-gray-500 mt-1">
+                <div className="text-2xl font-bold text-destructive">{metrics?.lowStockCount || lowStock.length}</div>
+                <p className="text-xs text-muted-foreground mt-1">
                   {metrics?.totalStockUnits || 0} unidades en inventario
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-green-500">
+            <Card className="border-l-4 border-l-success">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium">Entradas</CardTitle>
-                <ArrowUpRight className="h-4 w-4 text-green-500" />
+                <ArrowUpRight className="h-4 w-4 text-success" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-green-600">{totalIn}</div>
-                <p className="text-xs text-gray-500 mt-1">
+                <div className="text-2xl font-bold text-success">{totalIn}</div>
+                <p className="text-xs text-muted-foreground mt-1">
                   {metrics?.typeDistribution?.find((t) => t.type === 'IN')?.count || 0} movimientos
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-orange-500">
+            <Card className="border-l-4 border-l-warning">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium">Salidas</CardTitle>
-                <ArrowDownRight className="h-4 w-4 text-orange-500" />
+                <ArrowDownRight className="h-4 w-4 text-warning" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-orange-600">{totalOut}</div>
-                <p className="text-xs text-gray-500 mt-1">
+                <div className="text-2xl font-bold text-warning">{totalOut}</div>
+                <p className="text-xs text-muted-foreground mt-1">
                   {metrics?.typeDistribution?.find((t) => t.type === 'OUT')?.count || 0} movimientos
                 </p>
               </CardContent>
@@ -245,11 +245,11 @@ export default function Dashboard() {
       {lowStock.length > 0 && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-red-600 flex items-center gap-2">
+            <CardTitle className="text-destructive flex items-center gap-2">
               <AlertTriangle className="h-5 w-5" />
               Alertas de Stock Bajo
             </CardTitle>
-            <Link to="/products" className="text-sm text-blue-600 hover:underline flex items-center gap-1 cursor-pointer">
+            <Link to="/products" className="text-sm text-primary hover:underline flex items-center gap-1 cursor-pointer">
               Ver todos <ArrowRight className="h-3 w-3" />
             </Link>
           </CardHeader>
@@ -258,7 +258,7 @@ export default function Dashboard() {
               {lowStock.map((product) => (
                 <div
                   key={product.id}
-                  className="flex items-center justify-between rounded-lg bg-red-50 p-3"
+                  className="flex items-center justify-between rounded-lg bg-destructive/10 p-3"
                 >
                   <div className="flex items-center gap-3">
                     <ProductImageWithFallback
@@ -268,12 +268,12 @@ export default function Dashboard() {
                     />
                     <div>
                       <p className="font-medium">{product.name}</p>
-                      <p className="text-sm text-gray-500">{product.supplier.name}</p>
+                      <p className="text-sm text-muted-foreground">{product.supplier.name}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-red-600">{product.stock} uds</p>
-                    <p className="text-xs text-gray-500">Mínimo: {product.minStock}</p>
+                    <p className="font-bold text-destructive">{product.stock} uds</p>
+                    <p className="text-xs text-muted-foreground">Mínimo: {product.minStock}</p>
                   </div>
                 </div>
               ))}
@@ -296,7 +296,7 @@ export default function Dashboard() {
                 <Line data={trendChartData} options={chartOptions} />
               </div>
             ) : (
-              <div className="h-64 flex items-center justify-center text-gray-400">Cargando...</div>
+              <div className="h-64 flex items-center justify-center text-muted-foreground">Cargando...</div>
             )}
           </CardContent>
         </Card>
@@ -314,7 +314,7 @@ export default function Dashboard() {
                 <Doughnut data={categoryChartData} options={chartOptions} />
               </div>
             ) : (
-              <div className="h-64 flex items-center justify-center text-gray-400">Cargando...</div>
+              <div className="h-64 flex items-center justify-center text-muted-foreground">Cargando...</div>
             )}
           </CardContent>
         </Card>
@@ -329,7 +329,7 @@ export default function Dashboard() {
                 <Bar data={stockByCategoryData} options={chartOptions} />
               </div>
             ) : (
-              <div className="h-64 flex items-center justify-center text-gray-400">Cargando...</div>
+              <div className="h-64 flex items-center justify-center text-muted-foreground">Cargando...</div>
             )}
           </CardContent>
         </Card>
@@ -344,7 +344,7 @@ export default function Dashboard() {
                 <Doughnut data={typeDistributionData} options={chartOptions} />
               </div>
             ) : (
-              <div className="h-64 flex items-center justify-center text-gray-400">Cargando...</div>
+              <div className="h-64 flex items-center justify-center text-muted-foreground">Cargando...</div>
             )}
           </CardContent>
         </Card>
@@ -353,13 +353,13 @@ export default function Dashboard() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Últimos Movimientos</CardTitle>
-          <Link to="/movements" className="text-sm text-blue-600 hover:underline flex items-center gap-1 cursor-pointer">
+          <Link to="/movements" className="text-sm text-primary hover:underline flex items-center gap-1 cursor-pointer">
             Ver todos <ArrowRight className="h-3 w-3" />
           </Link>
         </CardHeader>
         <CardContent>
           {movements.length === 0 && !loadingMovements ? (
-            <p className="text-gray-500 text-sm">No hay movimientos registrados</p>
+            <p className="text-muted-foreground text-sm">No hay movimientos registrados</p>
           ) : (
             <div className="space-y-2">
               {movements.map((movement) => (
@@ -380,7 +380,7 @@ export default function Dashboard() {
                     </Badge>
                     <div>
                       <p className="font-medium">{movement.product.name}</p>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-muted-foreground">
                         {movement.reason || 'Sin motivo'}
                       </p>
                     </div>
@@ -388,12 +388,12 @@ export default function Dashboard() {
                   <div className="text-right">
                     <p
                       className={`font-bold ${
-                        movement.type === 'IN' ? 'text-green-600' : 'text-orange-600'
+                        movement.type === 'IN' ? 'text-success' : 'text-warning'
                       }`}
                     >
                       {movement.type === 'IN' ? '+' : '-'}{movement.quantity}
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-muted-foreground">
                       {new Date(movement.createdAt).toLocaleDateString()}
                     </p>
                   </div>
@@ -430,11 +430,11 @@ export default function Dashboard() {
                     />
                     <div>
                       <p className="font-medium">{product.name}</p>
-                      <p className="text-sm text-gray-500">{product.category}</p>
+                      <p className="text-sm text-muted-foreground">{product.category}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-blue-600">{product.stock} uds</p>
+                    <p className="font-bold text-primary">{product.stock} uds</p>
                   </div>
                 </div>
               ))}

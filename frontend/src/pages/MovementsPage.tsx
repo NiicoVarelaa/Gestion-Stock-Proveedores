@@ -59,11 +59,11 @@ function TableSkeleton() {
     <>
       {Array.from({ length: 3 }).map((_, i) => (
         <TableRow key={i}>
-          <TableCell><div className="h-4 w-32 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-5 w-16 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-10 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-24 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-28 bg-gray-200 rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-4 w-32 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-5 w-16 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-4 w-10 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-4 w-24 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-4 w-28 bg-muted rounded animate-pulse" /></TableCell>
         </TableRow>
       ))}
     </>
@@ -118,7 +118,7 @@ export default function MovementsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-900">Movimientos de Stock</h1>
+        <h1 className="text-2xl font-bold text-foreground">Movimientos de Stock</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button onClick={() => form.reset({ type: 'IN', quantity: 1, productId: '', reason: '' })}>
@@ -143,13 +143,13 @@ export default function MovementsPage() {
                   <SelectContent>
                     <SelectItem value="IN">
                       <span className="flex items-center gap-2">
-                        <ArrowUpRight className="h-4 w-4 text-green-600" />
+                        <ArrowUpRight className="h-4 w-4 text-success" />
                         Entrada
                       </span>
                     </SelectItem>
                     <SelectItem value="OUT">
                       <span className="flex items-center gap-2">
-                        <ArrowDownRight className="h-4 w-4 text-red-600" />
+                        <ArrowDownRight className="h-4 w-4 text-destructive" />
                         Salida
                       </span>
                     </SelectItem>
@@ -194,7 +194,7 @@ export default function MovementsPage() {
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-gray-400" />
+          <Filter className="h-4 w-4 text-muted-foreground" />
           <Select value={typeFilter || 'all'} onValueChange={(v) => { setTypeFilter(v === 'all' ? undefined : v); setPage(1); }}>
             <SelectTrigger className="w-full sm:w-48">
               <SelectValue placeholder="Todos los tipos" />
@@ -207,7 +207,7 @@ export default function MovementsPage() {
           </Select>
         </div>
         <div className="flex items-center gap-2">
-          <Package className="h-4 w-4 text-gray-400" />
+          <Package className="h-4 w-4 text-muted-foreground" />
           <Select value={supplierFilter || 'all'} onValueChange={(v) => { setSupplierFilter(v === 'all' ? undefined : v); setPage(1); }}>
             <SelectTrigger className="w-full sm:w-48">
               <SelectValue placeholder="Todos los proveedores" />
@@ -221,7 +221,7 @@ export default function MovementsPage() {
           </Select>
         </div>
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-gray-400" />
+          <Filter className="h-4 w-4 text-muted-foreground" />
           <Select value={categoryFilter || 'all'} onValueChange={(v) => { setCategoryFilter(v === 'all' ? undefined : v); setPage(1); }}>
             <SelectTrigger className="w-full sm:w-44">
               <SelectValue placeholder="Todas las categorías" />
@@ -253,7 +253,7 @@ export default function MovementsPage() {
             <TableSkeleton />
             ) : movements.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-gray-500 py-8">
+                <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
                   No hay movimientos registrados
                 </TableCell>
               </TableRow>
@@ -271,11 +271,11 @@ export default function MovementsPage() {
                       {movement.type === 'IN' ? 'Entrada' : 'Salida'}
                     </Badge>
                   </TableCell>
-                  <TableCell className={movement.type === 'IN' ? 'text-green-600' : 'text-orange-600'}>
+                  <TableCell className={movement.type === 'IN' ? 'text-success' : 'text-warning'}>
                     {movement.type === 'IN' ? '+' : '-'}{movement.quantity}
                   </TableCell>
                   <TableCell>{movement.reason || '-'}</TableCell>
-                  <TableCell className="text-sm text-gray-500">
+                  <TableCell className="text-sm text-muted-foreground">
                     {new Date(movement.createdAt).toLocaleString()}
                   </TableCell>
                 </TableRow>
@@ -290,19 +290,19 @@ export default function MovementsPage() {
         {isLoading ? (
           Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="rounded-lg border p-4 space-y-3">
-              <div className="h-5 w-40 bg-gray-200 rounded animate-pulse" />
-              <div className="h-5 w-20 bg-gray-200 rounded animate-pulse" />
-              <div className="h-4 w-32 bg-gray-200 rounded animate-pulse" />
+              <div className="h-5 w-40 bg-muted rounded animate-pulse" />
+              <div className="h-5 w-20 bg-muted rounded animate-pulse" />
+              <div className="h-4 w-32 bg-muted rounded animate-pulse" />
             </div>
           ))
         ) : movements.length === 0 ? (
-          <p className="text-center text-gray-500 py-8">No hay movimientos registrados</p>
+          <p className="text-center text-muted-foreground py-8">No hay movimientos registrados</p>
         ) : (
           movements.map((movement) => (
             <Card key={movement.id}>
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-medium text-gray-900 flex-1 min-w-0 truncate">{movement.product.name}</p>
+                  <p className="font-medium text-foreground flex-1 min-w-0 truncate">{movement.product.name}</p>
                   <Badge variant={movement.type === 'IN' ? 'default' : 'destructive'} className="flex-shrink-0 gap-1">
                     {movement.type === 'IN' ? (
                       <ArrowUpRight className="h-3 w-3" />
@@ -313,16 +313,16 @@ export default function MovementsPage() {
                   </Badge>
                 </div>
                 <div className="mt-2 flex items-center justify-between">
-                  <span className={movement.type === 'IN' ? 'text-lg font-bold text-green-600' : 'text-lg font-bold text-orange-600'}>
+                  <span className={movement.type === 'IN' ? 'text-lg font-bold text-success' : 'text-lg font-bold text-warning'}>
                     {movement.type === 'IN' ? '+' : '-'}{movement.quantity} uds
                   </span>
-                  <span className="text-sm text-gray-500 flex items-center gap-1">
+                  <span className="text-sm text-muted-foreground flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5" />
                     {new Date(movement.createdAt).toLocaleDateString()}
                   </span>
                 </div>
                 {movement.reason && (
-                  <p className="mt-2 text-sm text-gray-500">{movement.reason}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">{movement.reason}</p>
                 )}
               </CardContent>
             </Card>
@@ -332,7 +332,7 @@ export default function MovementsPage() {
 
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Mostrando {movements.length} de {total} movimientos
           </p>
           <div className="flex items-center gap-2">
@@ -344,7 +344,7 @@ export default function MovementsPage() {
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-sm text-gray-700">
+            <span className="text-sm text-foreground">
               Página {page} de {totalPages}
             </span>
             <Button

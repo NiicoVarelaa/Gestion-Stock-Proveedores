@@ -43,12 +43,12 @@ function TableSkeleton() {
     <>
       {Array.from({ length: 3 }).map((_, i) => (
         <TableRow key={i}>
-          <TableCell><div className="h-4 w-32 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-40 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-24 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell className="hidden sm:table-cell"><div className="h-4 w-28 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-5 w-14 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-8 w-16 bg-gray-200 rounded animate-pulse ml-auto" /></TableCell>
+          <TableCell><div className="h-4 w-32 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-4 w-40 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-4 w-24 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell className="hidden sm:table-cell"><div className="h-4 w-28 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-5 w-14 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-8 w-16 bg-muted rounded animate-pulse ml-auto" /></TableCell>
         </TableRow>
       ))}
     </>
@@ -117,7 +117,7 @@ export default function SuppliersPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-900">Proveedores</h1>
+        <h1 className="text-2xl font-bold text-foreground">Proveedores</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button onClick={() => handleOpen()}>
@@ -138,7 +138,7 @@ export default function SuppliersPage() {
               <div className="space-y-2">
                 <Label>Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input {...form.register('email')} type="email" placeholder="contacto@proveedor.com" className="pl-10" />
                 </div>
                 <FormFieldError error={form.formState.errors.email} />
@@ -146,14 +146,14 @@ export default function SuppliersPage() {
               <div className="space-y-2">
                 <Label>Teléfono</Label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input {...form.register('phone')} placeholder="+54 11 1234-5678" className="pl-10" />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label>Dirección</Label>
                 <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input {...form.register('address')} placeholder="Av. Corrientes 1234, CABA" className="pl-10" />
                 </div>
               </div>
@@ -166,7 +166,7 @@ export default function SuppliersPage() {
       </div>
 
       <div className="flex items-center gap-2 flex-1 max-w-sm">
-        <Search className="h-4 w-4 text-gray-400" />
+        <Search className="h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Buscar por nombre o email..."
           value={search}
@@ -192,7 +192,7 @@ export default function SuppliersPage() {
               <TableSkeleton />
             ) : suppliers.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-gray-500 py-8">
+                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
                   No hay proveedores registrados
                 </TableCell>
               </TableRow>
@@ -202,7 +202,7 @@ export default function SuppliersPage() {
                   <TableCell className="font-medium">{supplier.name}</TableCell>
                   <TableCell>{supplier.email}</TableCell>
                   <TableCell>{supplier.phone || '-'}</TableCell>
-                  <TableCell className="hidden lg:table-cell text-gray-500 text-sm">{supplier.address || '-'}</TableCell>
+                  <TableCell className="hidden lg:table-cell text-muted-foreground text-sm">{supplier.address || '-'}</TableCell>
                   <TableCell>
                     <Badge variant={supplier.active ? 'default' : 'destructive'}>
                       {supplier.active ? 'Activo' : 'Inactivo'}
@@ -242,22 +242,22 @@ export default function SuppliersPage() {
         {isLoading ? (
           Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="rounded-lg border p-4 space-y-3">
-              <div className="h-5 w-32 bg-gray-200 rounded animate-pulse" />
-              <div className="h-4 w-40 bg-gray-200 rounded animate-pulse" />
-              <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
-              <div className="h-5 w-14 bg-gray-200 rounded animate-pulse" />
+              <div className="h-5 w-32 bg-muted rounded animate-pulse" />
+              <div className="h-4 w-40 bg-muted rounded animate-pulse" />
+              <div className="h-4 w-24 bg-muted rounded animate-pulse" />
+              <div className="h-5 w-14 bg-muted rounded animate-pulse" />
             </div>
           ))
         ) : suppliers.length === 0 ? (
-          <p className="text-center text-gray-500 py-8">No hay proveedores registrados</p>
+          <p className="text-center text-muted-foreground py-8">No hay proveedores registrados</p>
         ) : (
           suppliers.map((supplier) => (
             <Card key={supplier.id}>
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-gray-900 truncate">{supplier.name}</p>
-                    <div className="mt-2 space-y-1 text-sm text-gray-500">
+                    <p className="font-medium text-foreground truncate">{supplier.name}</p>
+                    <div className="mt-2 space-y-1 text-sm text-muted-foreground">
                       <div className="flex items-center gap-1.5">
                         <Mail className="h-3.5 w-3.5" />
                         <span className="truncate">{supplier.email}</span>
@@ -280,13 +280,13 @@ export default function SuppliersPage() {
                     {supplier.active ? 'Activo' : 'Inactivo'}
                   </Badge>
                 </div>
-                <div className="flex justify-end gap-2 mt-3 pt-3 border-t border-gray-100">
+                <div className="flex justify-end gap-2 mt-3 pt-3 border-t border-border">
                   <Button variant="ghost" size="sm" onClick={() => handleOpen(supplier)}>
                     <Pencil className="h-4 w-4 mr-1" />
                     Editar
                   </Button>
                   {supplier.active && (
-                    <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => handleDeactivate(supplier.id)}>
+                    <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDeactivate(supplier.id)}>
                       <Trash2 className="h-4 w-4 mr-1" />
                       Desactivar
                     </Button>
@@ -300,7 +300,7 @@ export default function SuppliersPage() {
 
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Mostrando {suppliers.length} de {total} proveedores
           </p>
           <div className="flex items-center gap-2">
@@ -312,7 +312,7 @@ export default function SuppliersPage() {
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-sm text-gray-700">
+            <span className="text-sm text-foreground">
               Página {page} de {totalPages}
             </span>
             <Button

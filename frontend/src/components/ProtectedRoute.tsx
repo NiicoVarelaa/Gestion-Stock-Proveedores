@@ -6,8 +6,12 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
 
   if (!initialized) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-gray-900" />
+      <div
+        role="status"
+        aria-label="Cargando sesión"
+        className="flex min-h-screen items-center justify-center bg-background"
+      >
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-muted border-t-primary" />
       </div>
     );
   }

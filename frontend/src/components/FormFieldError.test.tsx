@@ -20,6 +20,6 @@ describe('FormFieldError', () => {
   it('aplica clases de estilo correctas', () => {
     render(<FormFieldError error={{ type: 'min', message: 'Mínimo 8 caracteres' }} />);
     const el = screen.getByText('Mínimo 8 caracteres');
-    expect(el).toHaveClass('text-sm', 'text-red-500');
+    expect(el).toHaveClass('text-xs', 'text-destructive');
   });
 });

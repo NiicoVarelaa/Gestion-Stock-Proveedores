@@ -61,13 +61,13 @@ function TableSkeleton() {
     <>
       {Array.from({ length: 3 }).map((_, i) => (
         <TableRow key={i}>
-          <TableCell><div className="h-10 w-10 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-32 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-20 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-16 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-5 w-10 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-24 bg-gray-200 rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-8 w-16 bg-gray-200 rounded animate-pulse ml-auto" /></TableCell>
+          <TableCell><div className="h-10 w-10 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-4 w-32 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-4 w-20 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-4 w-16 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-5 w-10 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-4 w-24 bg-muted rounded animate-pulse" /></TableCell>
+          <TableCell><div className="h-8 w-16 bg-muted rounded animate-pulse ml-auto" /></TableCell>
         </TableRow>
       ))}
     </>
@@ -178,7 +178,7 @@ export default function ProductsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-900">Productos</h1>
+        <h1 className="text-2xl font-bold text-foreground">Productos</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button onClick={() => handleOpen()}>
@@ -224,7 +224,7 @@ export default function ProductsPage() {
                         </Button>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500">JPG, PNG o WebP. Máx 5MB.</p>
+                    <p className="text-xs text-muted-foreground">JPG, PNG o WebP. Máx 5MB.</p>
                   </div>
                 </div>
               </div>
@@ -280,7 +280,7 @@ export default function ProductsPage() {
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <div className="flex items-center gap-2 flex-1 max-w-sm">
-          <Search className="h-4 w-4 text-gray-400" />
+          <Search className="h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar producto..."
             value={search}
@@ -319,7 +319,7 @@ export default function ProductsPage() {
               <TableSkeleton />
             ) : products.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center text-gray-500 py-8">
+                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                   No hay productos registrados
                 </TableCell>
               </TableRow>
@@ -368,18 +368,18 @@ export default function ProductsPage() {
           Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="rounded-lg border p-4 space-y-3">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-md bg-gray-200 animate-pulse" />
+                <div className="h-10 w-10 rounded-md bg-muted animate-pulse" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-4 w-32 bg-gray-200 rounded animate-pulse" />
-                  <div className="h-3 w-20 bg-gray-200 rounded animate-pulse" />
+                  <div className="h-4 w-32 bg-muted rounded animate-pulse" />
+                  <div className="h-3 w-20 bg-muted rounded animate-pulse" />
                 </div>
               </div>
-              <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
-              <div className="h-5 w-14 bg-gray-200 rounded animate-pulse" />
+              <div className="h-4 w-24 bg-muted rounded animate-pulse" />
+              <div className="h-5 w-14 bg-muted rounded animate-pulse" />
             </div>
           ))
         ) : products.length === 0 ? (
-          <p className="text-center text-gray-500 py-8">No hay productos registrados</p>
+          <p className="text-center text-muted-foreground py-8">No hay productos registrados</p>
         ) : (
           products.map((product) => {
             const low = isLowStock(product);
@@ -393,23 +393,23 @@ export default function ProductsPage() {
                       className="h-12 w-12"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-gray-900 truncate">{product.name}</p>
-                      <p className="text-sm text-gray-500">{product.category}</p>
+                      <p className="font-medium text-foreground truncate">{product.name}</p>
+                      <p className="text-sm text-muted-foreground">{product.category}</p>
                       <div className="mt-2 flex items-center gap-3">
-                        <span className="font-semibold text-gray-900">${Number(product.price).toFixed(2)}</span>
+                        <span className="font-semibold text-foreground">${Number(product.price).toFixed(2)}</span>
                         <Badge variant={low ? 'destructive' : 'secondary'}>
                           {product.stock} uds
                         </Badge>
                       </div>
-                      <p className="mt-1 text-sm text-gray-500 truncate">{product.supplier.name}</p>
+                      <p className="mt-1 text-sm text-muted-foreground truncate">{product.supplier.name}</p>
                     </div>
                   </div>
-                  <div className="flex justify-end gap-2 mt-3 pt-3 border-t border-gray-100">
+                  <div className="flex justify-end gap-2 mt-3 pt-3 border-t border-border">
                     <Button variant="ghost" size="sm" onClick={() => handleOpen(product)}>
                       <Pencil className="h-4 w-4 mr-1" />
                       Editar
                     </Button>
-                    <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => handleDelete(product.id)}>
+                    <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(product.id)}>
                       <Trash2 className="h-4 w-4 mr-1" />
                       Eliminar
                     </Button>
@@ -423,7 +423,7 @@ export default function ProductsPage() {
 
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Mostrando {products.length} de {total} productos
           </p>
           <div className="flex items-center gap-2">
@@ -435,7 +435,7 @@ export default function ProductsPage() {
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-sm text-gray-700">
+            <span className="text-sm text-foreground">
               Página {page} de {totalPages}
             </span>
             <Button

@@ -1,4 +1,5 @@
 import { Package } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface ProductImageProps {
   src: string | null | undefined;
@@ -6,20 +7,29 @@ interface ProductImageProps {
   className?: string;
 }
 
+function ImageFallback({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        'flex flex-shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground',
+        className
+      )}
+    >
+      <Package className="h-5 w-5" />
+    </div>
+  );
+}
+
 export function ProductImage({ src, alt, className = 'h-10 w-10' }: ProductImageProps) {
   if (!src) {
-    return (
-      <div className={`${className} rounded-md bg-gray-100 flex items-center justify-center flex-shrink-0`}>
-        <Package className="h-5 w-5 text-gray-400" />
-      </div>
-    );
+    return <ImageFallback className={className} />;
   }
 
   return (
     <img
       src={src}
       alt={alt}
-      className={`${className} rounded-md object-cover flex-shrink-0`}
+      className={cn('flex-shrink-0 rounded-lg object-cover', className)}
       onError={(e) => {
         const target = e.target as HTMLImageElement;
         target.style.display = 'none';
@@ -30,25 +40,25 @@ export function ProductImage({ src, alt, className = 'h-10 w-10' }: ProductImage
   );
 }
 
-export function ProductImageWithFallback({ src, alt, className = 'h-10 w-10' }: ProductImageProps) {
+export function ProductImageWithFallback({
+  src,
+  alt,
+  className = 'h-10 w-10',
+}: ProductImageProps) {
   return (
     <div className="relative inline-flex">
       {src ? (
         <img
           src={src}
           alt={alt}
-          className={`${className} rounded-md object-cover flex-shrink-0`}
+          className={cn('flex-shrink-0 rounded-lg object-cover', className)}
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.style.display = 'none';
           }}
         />
       ) : null}
-      {(!src) && (
-        <div className={`${className} rounded-md bg-gray-100 flex items-center justify-center flex-shrink-0`}>
-          <Package className="h-5 w-5 text-gray-400" />
-        </div>
-      )}
+      {!src && <ImageFallback className={className} />}
     </div>
   );
 }
