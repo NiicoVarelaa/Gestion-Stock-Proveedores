@@ -5,14 +5,20 @@ import { z } from 'zod';
 import { useProducts, useCreateProduct, useUpdateProduct, useDeleteProduct } from '@/hooks/useProducts';
 import { useSuppliers } from '@/hooks/useSuppliers';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { FormFieldError } from '@/components/FormFieldError';
+import { FormField, FormInput } from '@/components/common/FormField';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { FilterBar } from '@/components/common/FilterBar';
+import { SearchInput } from '@/components/common/SearchInput';
+import { EmptyState } from '@/components/common/EmptyState';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { PaginationBar } from '@/components/common/PaginationBar';
 import { ProductImageWithFallback } from '@/components/ProductImage';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -33,13 +39,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
-  Plus,
+  AlertTriangle,
+  Boxes,
+  DollarSign,
+  FolderOpen,
+  Loader2,
+  Package,
   Pencil,
+  Plus,
+  Tag,
   Trash2,
-  ChevronLeft,
-  ChevronRight,
-  Search,
+  Truck,
   Upload,
   X,
 } from 'lucide-react';
@@ -56,27 +68,68 @@ const productSchema = z.object({
 
 type FormData = z.infer<typeof productSchema>;
 
+const priceFormatter = new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS',
+  minimumFractionDigits: 2,
+});
+
+const isLowStock = (product: Product) => product.stock <= product.minStock;
+
 function TableSkeleton() {
   return (
     <>
-      {Array.from({ length: 3 }).map((_, i) => (
+      {Array.from({ length: 4 }).map((_, i) => (
         <TableRow key={i}>
-          <TableCell><div className="h-10 w-10 bg-muted rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-32 bg-muted rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-20 bg-muted rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-16 bg-muted rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-5 w-10 bg-muted rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-4 w-24 bg-muted rounded animate-pulse" /></TableCell>
-          <TableCell><div className="h-8 w-16 bg-muted rounded animate-pulse ml-auto" /></TableCell>
+          <TableCell>
+            <div className="h-10 w-10 animate-pulse rounded-lg bg-muted" />
+          </TableCell>
+          <TableCell>
+            <div className="h-4 w-36 animate-pulse rounded bg-muted" />
+          </TableCell>
+          <TableCell>
+            <div className="h-5 w-20 animate-pulse rounded-full bg-muted" />
+          </TableCell>
+          <TableCell>
+            <div className="h-4 w-20 animate-pulse rounded bg-muted" />
+          </TableCell>
+          <TableCell>
+            <div className="h-5 w-14 animate-pulse rounded-full bg-muted" />
+          </TableCell>
+          <TableCell>
+            <div className="h-4 w-28 animate-pulse rounded bg-muted" />
+          </TableCell>
+          <TableCell>
+            <div className="ml-auto h-8 w-16 animate-pulse rounded-lg bg-muted" />
+          </TableCell>
         </TableRow>
       ))}
     </>
   );
 }
 
+function MobileCardSkeleton() {
+  return (
+    <Card className="gap-0 py-0">
+      <CardContent className="space-y-3 p-4">
+        <div className="flex items-center gap-3">
+          <div className="h-12 w-12 animate-pulse rounded-lg bg-muted" />
+          <div className="flex-1 space-y-2">
+            <div className="h-4 w-36 animate-pulse rounded bg-muted" />
+            <div className="h-3 w-20 animate-pulse rounded bg-muted" />
+          </div>
+        </div>
+        <div className="h-4 w-32 animate-pulse rounded bg-muted" />
+        <div className="h-9 w-full animate-pulse rounded-lg bg-muted" />
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function ProductsPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string | undefined>(undefined);
@@ -85,7 +138,12 @@ export default function ProductsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const limit = 10;
 
-  const { data: productsData, isLoading } = useProducts({ page, limit, search: search || undefined, category: category || undefined });
+  const { data: productsData, isLoading } = useProducts({
+    page,
+    limit,
+    search: search || undefined,
+    category: category || undefined,
+  });
   const { data: suppliersData } = useSuppliers({ limit: 100 });
   const createProductMutation = useCreateProduct();
   const updateProductMutation = useUpdateProduct();
@@ -93,11 +151,20 @@ export default function ProductsPage() {
   const products = useMemo(() => productsData?.products ?? [], [productsData]);
   const total = productsData?.total ?? 0;
   const suppliers = suppliersData?.suppliers ?? [];
-  const mutating = createProductMutation.isPending || updateProductMutation.isPending || deleteProductMutation.isPending;
+  const mutating =
+    createProductMutation.isPending ||
+    updateProductMutation.isPending ||
+    deleteProductMutation.isPending;
 
   const form = useForm<FormData>({
     resolver: zodResolver(productSchema),
-    defaultValues: { name: '', category: '', price: undefined as unknown as number, minStock: 5, supplierId: '' },
+    defaultValues: {
+      name: '',
+      category: '',
+      price: undefined as unknown as number,
+      minStock: 5,
+      supplierId: '',
+    },
     mode: 'onSubmit',
   });
   const watchedSupplierId = useWatch({ control: form.control, name: 'supplierId' });
@@ -106,6 +173,8 @@ export default function ProductsPage() {
     () => [...new Set(products.map((p) => p.category))].sort(),
     [products]
   );
+
+  const hasFilters = Boolean(search || category);
 
   const handleOpen = (product?: Product) => {
     setSelectedFile(null);
@@ -144,7 +213,10 @@ export default function ProductsPage() {
   const onSubmit = async (data: FormData) => {
     try {
       if (editing) {
-        await updateProductMutation.mutateAsync({ id: editing.id, data: { ...data, image: selectedFile } });
+        await updateProductMutation.mutateAsync({
+          id: editing.id,
+          data: { ...data, image: selectedFile },
+        });
         toast.success('Producto actualizado');
       } else {
         await createProductMutation.mutateAsync({ ...data, image: selectedFile });
@@ -158,297 +230,446 @@ export default function ProductsPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm('¿Estás seguro de que deseas eliminar este producto?')) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await deleteProductMutation.mutateAsync(id);
+      await deleteProductMutation.mutateAsync(deleteTarget.id);
       toast.success('Producto eliminado');
+      setDeleteTarget(null);
     } catch {
       toast.error('Error al eliminar producto');
     }
   };
 
-  const isLowStock = useMemo(
-    () => (product: Product) => product.stock <= product.minStock,
-    []
-  );
+  const clearFilters = () => {
+    setSearch('');
+    setCategory(undefined);
+    setPage(1);
+  };
 
-  const totalPages = Math.ceil(total / limit);
+  const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-foreground">Productos</h1>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => handleOpen()}>
-              <Plus className="mr-2 h-4 w-4" />
-              Nuevo Producto
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>{editing ? 'Editar Producto' : 'Nuevo Producto'}</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={form.handleSubmit(onSubmit)} key={editing?.id || 'new'} className="space-y-4">
-              <div className="space-y-2">
-                <Label>Imagen del Producto</Label>
-                <div className="flex items-center gap-4">
-                  <ProductImageWithFallback
-                    src={previewUrl || editing?.imageUrl}
-                    alt={editing?.name || 'Producto'}
-                    className="h-20 w-20"
-                  />
-                  <div className="flex-1 space-y-2">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={handleFileChange}
-                      className="hidden"
-                    />
-                    <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => fileInputRef.current?.click()}
-                      >
-                        <Upload className="mr-2 h-4 w-4" />
-                        Subir imagen
-                      </Button>
-                      {previewUrl && (
-                        <Button type="button" variant="ghost" size="sm" onClick={handleRemoveImage}>
-                          <X className="mr-2 h-4 w-4" />
-                          Quitar
-                        </Button>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground">JPG, PNG o WebP. Máx 5MB.</p>
-                  </div>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label>Nombre</Label>
-                <Input {...form.register('name')} />
-                <FormFieldError error={form.formState.errors.name} />
-              </div>
-              <div className="space-y-2">
-                <Label>Categoría</Label>
-                <Input {...form.register('category')} />
-                <FormFieldError error={form.formState.errors.category} />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Precio</Label>
-                  <Input {...form.register('price')} type="number" step="0.01" />
-                  <FormFieldError error={form.formState.errors.price} />
-                </div>
-                <div className="space-y-2">
-                  <Label>Stock Mínimo</Label>
-                  <Input {...form.register('minStock')} type="number" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label>Proveedor</Label>
-                <Select
-                  value={watchedSupplierId}
-                  onValueChange={(value: string) => form.setValue('supplierId', value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Seleccionar proveedor" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {suppliers
-                      .filter((s) => s.active)
-                      .map((supplier) => (
-                        <SelectItem key={supplier.id} value={supplier.id}>
-                          {supplier.name}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-                <FormFieldError error={form.formState.errors.supplierId} />
-              </div>
-              <Button type="submit" className="w-full" disabled={mutating}>
-                {editing ? 'Actualizar' : 'Crear'}
+      <PageHeader
+        icon={Package}
+        eyebrow="Catálogo"
+        title="Productos"
+        description="Gestioná tu catálogo, precios y niveles de stock."
+        actions={
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={() => handleOpen()}>
+                <Plus className="h-4 w-4" />
+                Nuevo Producto
               </Button>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
+            </DialogTrigger>
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+              <DialogHeader>
+                <DialogTitle>{editing ? 'Editar Producto' : 'Nuevo Producto'}</DialogTitle>
+                <DialogDescription>
+                  {editing
+                    ? 'Actualizá la información del producto seleccionado.'
+                    : 'Completá los datos para agregar un producto al catálogo.'}
+                </DialogDescription>
+              </DialogHeader>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                key={editing?.id || 'new'}
+                className="space-y-4"
+              >
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-foreground">Imagen del producto</p>
+                  <div className="flex items-center gap-4 rounded-xl border border-dashed border-border bg-muted/30 p-3">
+                    <ProductImageWithFallback
+                      src={previewUrl || editing?.imageUrl}
+                      alt={editing?.name || 'Producto'}
+                      className="h-16 w-16"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {selectedFile
+                          ? selectedFile.name
+                          : editing?.imageUrl
+                            ? 'Imagen actual'
+                            : 'Sin imagen'}
+                      </p>
+                      <p className="text-xs text-muted-foreground">JPG, PNG o WebP. Máx 5MB.</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <Upload className="h-4 w-4" />
+                          Subir imagen
+                        </Button>
+                        {previewUrl && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleRemoveImage}
+                          >
+                            <X className="h-4 w-4" />
+                            Quitar
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                </div>
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        <div className="flex items-center gap-2 flex-1 max-w-sm">
-          <Search className="h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Buscar producto..."
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          />
-        </div>
-        <Select value={category || 'all'} onValueChange={(v) => { setCategory(v === 'all' ? undefined : v); setPage(1); }}>
-          <SelectTrigger className="w-full sm:w-48">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField
+                    id="product-name"
+                    label="Nombre"
+                    required
+                    error={form.formState.errors.name?.message}
+                    className="sm:col-span-2"
+                  >
+                    <FormInput
+                      id="product-name"
+                      icon={Tag}
+                      placeholder="Ej. Yerba Mate 1 kg"
+                      invalid={Boolean(form.formState.errors.name)}
+                      {...form.register('name')}
+                    />
+                  </FormField>
+
+                  <FormField
+                    id="product-category"
+                    label="Categoría"
+                    required
+                    error={form.formState.errors.category?.message}
+                  >
+                    <FormInput
+                      id="product-category"
+                      icon={FolderOpen}
+                      placeholder="Ej. Almacén"
+                      invalid={Boolean(form.formState.errors.category)}
+                      {...form.register('category')}
+                    />
+                  </FormField>
+
+                  <FormField id="product-supplier" label="Proveedor" required>
+                    <Select
+                      value={watchedSupplierId}
+                      onValueChange={(value: string) => form.setValue('supplierId', value)}
+                    >
+                      <SelectTrigger id="product-supplier">
+                        <SelectValue placeholder="Seleccionar proveedor" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {suppliers
+                          .filter((s) => s.active)
+                          .map((supplier) => (
+                            <SelectItem key={supplier.id} value={supplier.id}>
+                              {supplier.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                    {form.formState.errors.supplierId?.message && (
+                      <p className="text-xs font-medium text-destructive">
+                        {form.formState.errors.supplierId.message}
+                      </p>
+                    )}
+                  </FormField>
+
+                  <FormField
+                    id="product-price"
+                    label="Precio"
+                    required
+                    error={form.formState.errors.price?.message}
+                  >
+                    <FormInput
+                      id="product-price"
+                      icon={DollarSign}
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="0.00"
+                      invalid={Boolean(form.formState.errors.price)}
+                      {...form.register('price')}
+                    />
+                  </FormField>
+
+                  <FormField id="product-min-stock" label="Stock mínimo">
+                    <FormInput
+                      id="product-min-stock"
+                      icon={Boxes}
+                      type="number"
+                      min="0"
+                      {...form.register('minStock')}
+                    />
+                  </FormField>
+                </div>
+
+                <DialogFooter className="pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setOpen(false)}
+                    disabled={mutating}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button type="submit" disabled={mutating}>
+                    {mutating && <Loader2 className="h-4 w-4 animate-spin" />}
+                    {editing ? 'Guardar cambios' : 'Crear producto'}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        }
+      />
+
+      <FilterBar
+        actions={
+          <span className="text-xs text-muted-foreground">
+            {isLoading ? 'Cargando…' : `${total} ${total === 1 ? 'producto' : 'productos'}`}
+          </span>
+        }
+      >
+        <SearchInput
+          placeholder="Buscar producto..."
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          className="sm:max-w-xs"
+        />
+        <Select
+          value={category || 'all'}
+          onValueChange={(v) => {
+            setCategory(v === 'all' ? undefined : v);
+            setPage(1);
+          }}
+        >
+          <SelectTrigger className="w-full sm:w-52" aria-label="Filtrar por categoría">
             <SelectValue placeholder="Todas las categorías" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas las categorías</SelectItem>
             {categories.map((cat) => (
-              <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+              <SelectItem key={cat} value={cat}>
+                {cat}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </FilterBar>
 
-      {/* Desktop table */}
-      <div className="hidden md:block rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-14"></TableHead>
-              <TableHead>Nombre</TableHead>
-              <TableHead>Categoría</TableHead>
-              <TableHead>Precio</TableHead>
-              <TableHead>Stock</TableHead>
-              <TableHead>Proveedor</TableHead>
-              <TableHead className="text-right">Acciones</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+      {!isLoading && products.length === 0 ? (
+        <EmptyState
+          icon={Package}
+          title={hasFilters ? 'No encontramos productos' : 'Todavía no hay productos'}
+          description={
+            hasFilters
+              ? 'Probá con otra búsqueda o quitá los filtros aplicados.'
+              : 'Creá tu primer producto para empezar a controlar el inventario.'
+          }
+          action={
+            hasFilters ? (
+              <Button variant="outline" onClick={clearFilters}>
+                Limpiar filtros
+              </Button>
+            ) : (
+              <Button onClick={() => handleOpen()}>
+                <Plus className="h-4 w-4" />
+                Crear producto
+              </Button>
+            )
+          }
+        />
+      ) : (
+        <>
+          <Card className="hidden gap-0 overflow-hidden py-0 xl:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-16">
+                    <span className="sr-only">Imagen</span>
+                  </TableHead>
+                  <TableHead>Nombre</TableHead>
+                  <TableHead>Categoría</TableHead>
+                  <TableHead>Precio</TableHead>
+                  <TableHead>Stock</TableHead>
+                  <TableHead>Proveedor</TableHead>
+                  <TableHead className="w-24 text-right">Acciones</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableSkeleton />
+                ) : (
+                  products.map((product) => {
+                    const low = isLowStock(product);
+                    return (
+                      <TableRow key={product.id}>
+                        <TableCell>
+                          <ProductImageWithFallback
+                            src={product.imageUrl}
+                            alt={product.name}
+                            className="h-10 w-10"
+                          />
+                        </TableCell>
+                        <TableCell className="font-medium text-foreground">
+                          {product.name}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="secondary" className="font-normal">
+                            {product.category}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="tabular-nums text-foreground">
+                          {priceFormatter.format(Number(product.price))}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={low ? 'warning' : 'secondary'}>
+                            {low && <AlertTriangle className="h-3 w-3" />}
+                            {product.stock} uds
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {product.supplier.name}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-1">
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label={`Editar ${product.name}`}
+                                  onClick={() => handleOpen(product)}
+                                >
+                                  <Pencil className="h-4 w-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>Editar producto</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label={`Eliminar ${product.name}`}
+                                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                  onClick={() => setDeleteTarget(product)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>Eliminar producto</TooltipContent>
+                            </Tooltip>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </Card>
+
+          <div className="space-y-3 xl:hidden">
             {isLoading ? (
-              <TableSkeleton />
-            ) : products.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
-                  No hay productos registrados
-                </TableCell>
-              </TableRow>
+              <>
+                <MobileCardSkeleton />
+                <MobileCardSkeleton />
+                <MobileCardSkeleton />
+              </>
             ) : (
               products.map((product) => {
                 const low = isLowStock(product);
                 return (
-                  <TableRow key={product.id}>
-                    <TableCell>
-                      <ProductImageWithFallback
-                        src={product.imageUrl}
-                        alt={product.name}
-                        className="h-10 w-10"
-                      />
-                    </TableCell>
-                    <TableCell className="font-medium">{product.name}</TableCell>
-                    <TableCell>{product.category}</TableCell>
-                    <TableCell>${Number(product.price).toFixed(2)}</TableCell>
-                    <TableCell>
-                      <Badge variant={low ? 'destructive' : 'secondary'}>
-                        {product.stock}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{product.supplier.name}</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleOpen(product)}>
+                  <Card key={product.id} className="gap-0 py-0">
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-3">
+                        <ProductImageWithFallback
+                          src={product.imageUrl}
+                          alt={product.name}
+                          className="h-12 w-12"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium text-foreground">{product.name}</p>
+                          <p className="text-sm text-muted-foreground">{product.category}</p>
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <span className="font-semibold tabular-nums text-foreground">
+                              {priceFormatter.format(Number(product.price))}
+                            </span>
+                            <Badge variant={low ? 'warning' : 'secondary'}>
+                              {low && <AlertTriangle className="h-3 w-3" />}
+                              {product.stock} uds
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-3 flex items-center gap-2 border-t border-border pt-3 text-sm text-muted-foreground">
+                        <Truck className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{product.supplier.name}</span>
+                      </div>
+                      <div className="mt-3 flex justify-end gap-2 border-t border-border pt-3">
+                        <Button variant="outline" size="sm" onClick={() => handleOpen(product)}>
                           <Pencil className="h-4 w-4" />
+                          Editar
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleDelete(product.id)}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          onClick={() => setDeleteTarget(product)}
+                        >
                           <Trash2 className="h-4 w-4" />
+                          Eliminar
                         </Button>
                       </div>
-                    </TableCell>
-                  </TableRow>
+                    </CardContent>
+                  </Card>
                 );
               })
             )}
-          </TableBody>
-        </Table>
-      </div>
-
-      {/* Mobile cards */}
-      <div className="block md:hidden space-y-3">
-        {isLoading ? (
-          Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="rounded-lg border p-4 space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-md bg-muted animate-pulse" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 w-32 bg-muted rounded animate-pulse" />
-                  <div className="h-3 w-20 bg-muted rounded animate-pulse" />
-                </div>
-              </div>
-              <div className="h-4 w-24 bg-muted rounded animate-pulse" />
-              <div className="h-5 w-14 bg-muted rounded animate-pulse" />
-            </div>
-          ))
-        ) : products.length === 0 ? (
-          <p className="text-center text-muted-foreground py-8">No hay productos registrados</p>
-        ) : (
-          products.map((product) => {
-            const low = isLowStock(product);
-            return (
-              <Card key={product.id}>
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <ProductImageWithFallback
-                      src={product.imageUrl}
-                      alt={product.name}
-                      className="h-12 w-12"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-foreground truncate">{product.name}</p>
-                      <p className="text-sm text-muted-foreground">{product.category}</p>
-                      <div className="mt-2 flex items-center gap-3">
-                        <span className="font-semibold text-foreground">${Number(product.price).toFixed(2)}</span>
-                        <Badge variant={low ? 'destructive' : 'secondary'}>
-                          {product.stock} uds
-                        </Badge>
-                      </div>
-                      <p className="mt-1 text-sm text-muted-foreground truncate">{product.supplier.name}</p>
-                    </div>
-                  </div>
-                  <div className="flex justify-end gap-2 mt-3 pt-3 border-t border-border">
-                    <Button variant="ghost" size="sm" onClick={() => handleOpen(product)}>
-                      <Pencil className="h-4 w-4 mr-1" />
-                      Editar
-                    </Button>
-                    <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(product.id)}>
-                      <Trash2 className="h-4 w-4 mr-1" />
-                      Eliminar
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })
-        )}
-      </div>
-
-      {totalPages > 1 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            Mostrando {products.length} de {total} productos
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === 1}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="text-sm text-foreground">
-              Página {page} de {totalPages}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
           </div>
-        </div>
+
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            showing={products.length}
+            itemLabel="productos"
+            onPageChange={setPage}
+          />
+        </>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(value) => {
+          if (!value) setDeleteTarget(null);
+        }}
+        title="Eliminar producto"
+        description={
+          deleteTarget
+            ? `¿Querés eliminar "${deleteTarget.name}"? Esta acción no se puede deshacer.`
+            : undefined
+        }
+        confirmLabel="Eliminar"
+        destructive
+        loading={deleteProductMutation.isPending}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

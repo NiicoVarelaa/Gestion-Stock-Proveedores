@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import ProductsPage from './ProductsPage';
 
 vi.mock('@/services/api', () => ({
@@ -26,7 +27,9 @@ beforeEach(() => {
 const renderPage = () =>
   render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter><ProductsPage /></MemoryRouter>
+      <MemoryRouter>
+        <TooltipProvider><ProductsPage /></TooltipProvider>
+      </MemoryRouter>
     </QueryClientProvider>
   );
 
