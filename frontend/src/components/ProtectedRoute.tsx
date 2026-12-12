@@ -8,10 +8,24 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
     return (
       <div
         role="status"
+        aria-live="polite"
         aria-label="Cargando sesión"
-        className="flex min-h-screen items-center justify-center bg-background"
+        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background"
       >
-        <div className="h-9 w-9 animate-spin rounded-full border-4 border-muted border-t-primary" />
+        <div className="relative flex h-14 w-14 items-center justify-center">
+          <span className="absolute inset-0 rounded-2xl border border-border bg-card shadow-sm" />
+          <img
+            src="/LogoFlowStock.webp"
+            alt=""
+            aria-hidden="true"
+            className="relative h-8 w-auto"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -inset-1 animate-spin rounded-3xl border-2 border-transparent border-t-primary"
+          />
+        </div>
+        <p className="text-sm font-medium text-muted-foreground">Cargando sesión…</p>
       </div>
     );
   }

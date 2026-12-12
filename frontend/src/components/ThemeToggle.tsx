@@ -17,6 +17,7 @@ export function ThemeToggle() {
       size="icon"
       onClick={cycle}
       title={`Tema actual: ${theme}`}
+      aria-label={`Cambiar tema (actual: ${theme})`}
     >
       {theme === 'light' && <Sun className="h-5 w-5" />}
       {theme === 'dark' && <Moon className="h-5 w-5" />}
